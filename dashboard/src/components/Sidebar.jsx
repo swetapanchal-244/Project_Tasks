@@ -4,8 +4,6 @@ import { NavLink, useLocation } from "react-router-dom";
 const Sidebar = ({ role, isOpen, onClose }) => {
     const location = useLocation();
 
-    // Agar page isOpen/onClose pass nahi karta (jaise BloodAvailability, Profile etc.)
-    // to sidebar apni state aur apna mobile Menu button khud sambhalta hai.
     const [internalOpen, setInternalOpen] = useState(false);
     const isControlled = isOpen !== undefined;
     const open = isControlled ? isOpen : internalOpen;
@@ -29,7 +27,7 @@ const Sidebar = ({ role, isOpen, onClose }) => {
         { icon: "bi-droplet-fill", text: "Blood Requests", path: "/blood-requests" },
         { icon: "bi-clock-history", text: "Request History", path: "/patient-request-history" },
         { icon: "bi-person-fill", text: "Profile", path: "/profile" },
-        { icon: "bi-box-arrow-right", text: "Logout", path: "/patient-logout" }
+        { icon: "bi-box-arrow-right", text: "Logout", path: "/" }
     ];
 
     const donorMenu = [
@@ -38,7 +36,7 @@ const Sidebar = ({ role, isOpen, onClose }) => {
         { icon: "bi-heart-pulse-fill", text: "Donation Request", path: "/donor-donation-request" },
         { icon: "bi-clock-history", text: "Donation History", path: "/donation-history" },
         { icon: "bi-person-fill", text: "Profile", path: "/donor-profile" },
-        { icon: "bi-box-arrow-right", text: "Logout", path: "/donor-logout" }
+        { icon: "bi-box-arrow-right", text: "Logout", path: "/" }
     ];
 
     const renderLinks = (items, label = "Sidebar navigation") => (
@@ -191,7 +189,7 @@ const Sidebar = ({ role, isOpen, onClose }) => {
                     {
                         icon: "bi-box-arrow-right",
                         text: "Logout",
-                        path: "/admin-logout"
+                        path: "/"
                     }
                 ],
                 "Admin navigation links"

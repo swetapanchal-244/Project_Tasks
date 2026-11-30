@@ -3616,11 +3616,6 @@ textarea.contact-input {
     border-color: #951629 !important;
 }
 
-/* =========================================================
-   Sidebar / Menu button fixes (end of file so these win)
-   ========================================================= */
-
-/* Laptop/desktop: Menu button chhupao aur sidebar ki width sab pages par same rakho */
 @media (min-width: 992px) {
 
     .dashboard-menu-button,
@@ -3636,14 +3631,12 @@ textarea.contact-input {
     }
 }
 
-/* Tablet/phone */
 @media (max-width: 991.98px) {
     .dashboard-menu-button {
         align-self: flex-start;
         margin: 12px 16px 0;
     }
 
-    /* Jin pages me page ka apna Menu button nahi hai unke liye */
     .sidebar-floating-toggle {
         display: inline-flex;
         align-items: center;

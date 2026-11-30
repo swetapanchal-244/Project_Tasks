@@ -9,7 +9,7 @@ function RoleSelection() {
             description:
                 "Request blood, track your blood requests and manage your profile.",
             icon: "bi-person-heart",
-            path: "/patient-dashboard",
+            path: "/auth",
             buttonText: "Continue as Patient",
             type: "patient",
         },
@@ -18,7 +18,7 @@ function RoleSelection() {
             description:
                 "Donate blood, manage your donor profile and view your donation schedule.",
             icon: "bi-heart-pulse-fill",
-            path: "/donor-dashboard",
+            path: "/auth",
             buttonText: "Continue as Donor",
             type: "donor",
         },
@@ -27,7 +27,7 @@ function RoleSelection() {
             description:
                 "Manage users, donors, blood requests, blood stock and reports.",
             icon: "bi-shield-lock-fill",
-            path: "/admin-dashboard",
+            path: "/auth",
             buttonText: "Continue as Admin",
             type: "admin",
         },

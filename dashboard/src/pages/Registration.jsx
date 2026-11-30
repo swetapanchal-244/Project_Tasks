@@ -4,8 +4,11 @@ import BloodGroupDropdown from "../components/BloodGroupDropdown";
 import Footer from "../components/Footer";
 import useForm from "../hooks/useForm";
 import { Helmet } from "react-helmet-async";
+import { useNavigate } from "react-router-dom";
 
-function Registration() {
+function Registration({ onSwitchToLogin }) {
+    const navigate = useNavigate();
+    const selectedRole = sessionStorage.getItem("bloodlinkRole");
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [currentStep, setCurrentStep] = useState(1);
@@ -65,19 +68,82 @@ function Registration() {
         return errors;
     };
 
+
     const {
         values: formData,
         errors,
         handleChange,
         handleSubmit,
         resetForm,
-    } = useForm(initialValues, validateForm, () => {
-        alert("Registration Successful! ❤️");
-        resetForm();
-        setCurrentStep(1);
-        setStepErrors({});
-        setShowPassword(false);
-        setShowConfirmPassword(false);
+    } = useForm(initialValues, validateForm, async (values) => {
+        try {
+            if (!selectedRole || selectedRole === "admin") {
+                alert("Please select a valid registration role.");
+                navigate("/");
+                return;
+            }
+
+            const registerResponse = await fetch(
+                `http://localhost:5000/api/${selectedRole === "patient" ? "patients" : "donors"}/register`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(values),
+                }
+            );
+
+            const registerData = await registerResponse.json();
+
+            if (!registerResponse.ok) {
+                throw new Error(registerData.message || "Registration failed");
+            }
+
+            const loginResponse = await fetch(
+                `http://localhost:5000/api/auth/${selectedRole === "patient" ? "patient-login" : "donor-login"}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        email: values.email,
+                        password: values.password,
+                    }),
+                }
+            );
+
+            const loginData = await loginResponse.json();
+
+            if (!loginResponse.ok) {
+                throw new Error(loginData.message || "Login failed");
+            }
+
+            localStorage.setItem("bloodlinkToken", loginData.token);
+            localStorage.setItem("bloodlinkUser", JSON.stringify(
+                loginData.patient || loginData.donor
+            ));
+
+            localStorage.setItem("bloodlinkRole", selectedRole);
+
+            alert("Registration Successful! ❤️");
+
+            resetForm();
+            setCurrentStep(1);
+            setStepErrors({});
+            setShowPassword(false);
+            setShowConfirmPassword(false);
+
+            navigate(
+                selectedRole === "patient"
+                    ? "/patient-dashboard"
+                    : "/donor-dashboard"
+            );
+
+        } catch (error) {
+            alert(error.message || "Something went wrong.");
+        }
     });
 
     const steps = [
@@ -525,7 +591,13 @@ function Registration() {
 
                                     <div className="text-center mt-4">
                                         Already have an account?{" "}
-                                        <a href="/login.html">Login</a>
+                                        <button
+                                            type="button"
+                                            className="btn btn-link p-0"
+                                            onClick={onSwitchToLogin}
+                                        >
+                                            Login
+                                        </button>
                                     </div>
 
                                 </form>

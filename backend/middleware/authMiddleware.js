@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
+const Token = require("../models/Token");
 
-const authMiddleware = (req, res, next) => {
+const authMiddleware = async (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
 
@@ -11,6 +12,14 @@ const authMiddleware = (req, res, next) => {
         }
 
         const token = authHeader.split(" ")[1];
+
+        const blacklistedToken = await Token.findOne({ token });
+
+        if (blacklistedToken) {
+            return res.status(401).json({
+                message: "Session expired. Please login again."
+            })
+        }
 
         const decoded = jwt.verify(
             token,

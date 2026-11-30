@@ -22,6 +22,7 @@ const DonationRequest = lazy(() => import("./pages/DonationRequest"));
 const BloodRequest = lazy(() => import("./pages/BloodRequest"));
 const DonorScheduling = lazy(() => import("./pages/DonorScheduling"));
 const Registration = lazy(() => import("./pages/Registration"));
+const Auth = lazy(() => import("./pages/Auth"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const DonorProfile = lazy(() => import("./pages/DonorProfile"));
 const BloodAvailability = lazy(() => import("./pages/BloodAvailability"));
@@ -184,6 +185,11 @@ function App() {
           <Route
             path="/donor-directory"
             element={<DonorDirectory />}
+          />
+
+          <Route
+            path="/auth"
+            element={<Auth />}
           />
 
           <Route
