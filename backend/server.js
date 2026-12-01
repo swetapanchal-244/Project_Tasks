@@ -7,6 +7,8 @@ const patientRoutes = require("./routes/patientRoutes");
 const donorRoutes = require("./routes/donorRoutes");
 const bloodStockRoutes = require("./routes/bloodstockRoutes");
 const patientRequestRoutes = require("./routes/patientRequestRoutes");
+const donationScheduleRoutes = require("./routes/donationScheduleRoutes");
+const forgotPasswordRoutes = require("./routes/forgotPasswordRoutes");
 const cors = require("cors");
 
 const app = express();
@@ -25,6 +27,8 @@ app.use("/api/patients", patientRoutes);
 app.use("/api/donors", donorRoutes);
 app.use("/api/blood-stock", bloodStockRoutes);
 app.use("/api/patient-requests", patientRequestRoutes);
+app.use("/api/donation-schedules", donationScheduleRoutes);
+app.use("/api/auth", forgotPasswordRoutes);
 
 app.get("/", (req, res) => {
     res.send("BloodLink Backend Server is Ruuning!");
