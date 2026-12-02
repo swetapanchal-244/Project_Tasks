@@ -41,7 +41,7 @@ const patientRequestSchema = new mongoose.Schema(
         status: {
             type: String,
             enum: ["Pending", "Approved", "Rejected"],
-            defalut: "Pending"
+            default: "Pending"
         }
     },
     {

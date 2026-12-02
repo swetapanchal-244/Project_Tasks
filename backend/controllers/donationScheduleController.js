@@ -60,7 +60,29 @@ const getDonorSchedules = async (req, res) => {
     }
 };
 
+
+const getAllDonationSchedules = async (req, res) => {
+    try {
+        const schedules = await DonationSchedule.find()
+            .populate("donor", "fullName email phone bloodGroup")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            message: "All donation requests fetched successfully",
+            schedules
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Failed to fetch donation requests",
+            error: error.message
+        });
+    }
+};
+
+
 module.exports = {
     createDonationSchedule,
     getDonorSchedules,
+    getAllDonationSchedules
 };
