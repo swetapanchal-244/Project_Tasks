@@ -45,6 +45,36 @@ const getBloodStock = async (req, res) => {
     }
 };
 
+
+const filterBloodStock = async (req, res) => {
+    try {
+        const { bloodGroup } = req.query;
+
+        if (!bloodGroup) {
+            return res.status(400).json({
+                message: "Blood group is required"
+            });
+        }
+
+        const bloodStock = await BloodStock.find({
+            bloodGroup: bloodGroup.toUpperCase()
+        }).sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            message: "Blood stock filtered successfully",
+            bloodGroup: bloodGroup.toUpperCase(),
+            bloodStock
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Failed to filter blood stock",
+            error: error.message
+        });
+    }
+};
+
+
 const updatedBloodStock = async (req, res) => {
     try {
         const { bloodGroup, units } = req.body;
@@ -102,5 +132,6 @@ module.exports = {
     addBloodStock,
     getBloodStock,
     updatedBloodStock,
-    deleteBloodStock
+    deleteBloodStock,
+    filterBloodStock
 };
