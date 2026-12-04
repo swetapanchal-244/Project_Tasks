@@ -40,7 +40,6 @@ const createDonationSchedule = async (req, res) => {
     }
 };
 
-// Get logged-in donor's schedules
 const getDonorSchedules = async (req, res) => {
     try {
         const schedules = await DonationSchedule.find({
@@ -55,6 +54,28 @@ const getDonorSchedules = async (req, res) => {
     } catch (error) {
         return res.status(500).json({
             message: "Failed to fetch donation schedules",
+            error: error.message,
+        });
+    }
+};
+
+const getDonorHistory = async (req, res) => {
+    try {
+        const history = await DonationSchedule.find({
+            donor: req.user.id,
+        })
+            .populate("donor", "fullName email phone bloodGroup")
+            .sort({ donationDate: -1 });
+
+        return res.status(200).json({
+            message: "Donor history fetched successfully",
+            totalRecords: history.length,
+            history,
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Failed to fetch donor history",
             error: error.message,
         });
     }
@@ -84,5 +105,6 @@ const getAllDonationSchedules = async (req, res) => {
 module.exports = {
     createDonationSchedule,
     getDonorSchedules,
+    getDonorHistory,
     getAllDonationSchedules
 };

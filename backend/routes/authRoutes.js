@@ -4,52 +4,11 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const Patient = require("../models/Patient");
 const Donor = require("../models/Donor");
+const roleMiddleware = require("../middleware/roleMiddleware");
 
 const authMiddleware = require("../middleware/authMiddleware");
 
 const router = express.Router();
-
-router.post("/register", async (req, res) => {
-    try {
-        const { name, email, password } = req.body;
-
-        if (!name || !email || !password) {
-            return res.status(400).json({
-                message: "All fields are required"
-            });
-        }
-
-        const existingUser = await User.findOne({ email });
-
-        if (existingUser) {
-            return res.status(409).json({
-                message: "Email already registered"
-            });
-        }
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-        const user = await User.create({
-            name,
-            email,
-            password: hashedPassword
-        });
-
-        res.status(201).json({
-            message: "Registration successful",
-            user: {
-                id: user._id,
-                name: user.name,
-                email: user.email
-            }
-        });
-
-    } catch (error) {
-        res.status(500).json({
-            message: "Registration failed",
-            error: error.message
-        });
-    }
-});
 
 router.post("/login", async (req, res) => {
     try {
@@ -83,7 +42,8 @@ router.post("/login", async (req, res) => {
         const token = jwt.sign(
             {
                 id: user._id,
-                email: user.email
+                email: user.email,
+                role: user.role
             },
             process.env.JWT_SECRET,
             { expiresIn: "1d" }
@@ -193,27 +153,31 @@ router.post("/logout", authMiddleware, async (req, res) => {
     }
 });
 
-router.get("/profile", authMiddleware, async (req, res) => {
-    try {
-        const user = await User.findById(req.user.id).select("-password");
+router.get(
+    "/profile",
+    authMiddleware,
+    roleMiddleware("admin"),
+    async (req, res) => {
+        try {
+            const user = await User.findById(req.user.id).select("-password");
 
-        if (!user) {
-            return res.status(404).json({
-                message: "User not found"
+            if (!user) {
+                return res.status(404).json({
+                    message: "User not found"
+                });
+            }
+
+            res.status(200).json({
+                message: "Protected route accessed successfully",
+                user
+            });
+
+        } catch (error) {
+            res.status(500).json({
+                message: "Server error"
             });
         }
-
-        res.status(200).json({
-            message: "Protected route accessed successfully",
-            user
-        });
-
-    } catch (error) {
-        res.status(500).json({
-            message: "Server error"
-        });
-    }
-});
+    });
 
 router.post("/patient-login", async (req, res) => {
     try {

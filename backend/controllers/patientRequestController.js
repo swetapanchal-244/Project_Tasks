@@ -60,6 +60,27 @@ const getPatientRequests = async (req, res) => {
     }
 };
 
+const getPatientHistory = async (req, res) => {
+    try {
+        const history = await PatientRequest.find({
+            patient: req.user.id
+        })
+            .populate("patient", "fullName email phone")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            message: "Patient history fetched successfully",
+            totalRecords: history.length,
+            history
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Failed to fetch patient history",
+            error: error.message
+        });
+    }
+};
 
 const getAllPatientRequests = async (req, res) => {
     try {
@@ -84,5 +105,6 @@ const getAllPatientRequests = async (req, res) => {
 module.exports = {
     createPatientRequest,
     getPatientRequests,
+    getPatientHistory,
     getAllPatientRequests
 };
