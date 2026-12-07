@@ -10,6 +10,7 @@ const patientRequestRoutes = require("./routes/patientRequestRoutes");
 const donationScheduleRoutes = require("./routes/donationScheduleRoutes");
 const forgotPasswordRoutes = require("./routes/forgotPasswordRoutes");
 const profileRoutes = require("./routes/profileRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 
 const cors = require("cors");
 
@@ -32,6 +33,7 @@ app.use("/api/patient-requests", patientRequestRoutes);
 app.use("/api/donation-schedules", donationScheduleRoutes);
 app.use("/api/auth", forgotPasswordRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.get("/", (req, res) => {
     res.send("BloodLink Backend Server is Ruuning!");
