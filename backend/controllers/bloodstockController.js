@@ -30,7 +30,8 @@ const addBloodStock = async (req, res) => {
 
 const getBloodStock = async (req, res) => {
     try {
-        const bloodStock = await BloodStock.find().sort({ bloodGroup: 1 });
+        const bloodStock = await BloodStock.find()
+            .sort({ bloodGroup: 1 });
 
         return res.status(200).json({
             message: "Blood stock fetched successfully",
@@ -45,7 +46,6 @@ const getBloodStock = async (req, res) => {
     }
 };
 
-
 const filterBloodStock = async (req, res) => {
     try {
         const { bloodGroup } = req.query;
@@ -56,24 +56,47 @@ const filterBloodStock = async (req, res) => {
             });
         }
 
+        const searchGroup = bloodGroup.trim().toUpperCase();
+
+        const validBloodGroups = [
+            "A", "A+", "A-", "B+", "B-",
+            "AB+", "AB-", "O+", "O-"
+        ];
+
+        if (!validBloodGroups.includes(searchGroup)) {
+            return res.status(400).json({
+                message: "Invalid blood group"
+            });
+        }
+
         const bloodStock = await BloodStock.find({
-            bloodGroup: bloodGroup.toUpperCase()
+            bloodGroup: searchGroup,
+            units: { $gt: 0 }
         }).sort({ createdAt: -1 });
 
+        const totalAvailableUnits = bloodStock.reduce(
+            (total, stock) => total + stock.units,
+            0
+        );
+
         return res.status(200).json({
-            message: "Blood stock filtered successfully",
-            bloodGroup: bloodGroup.toUpperCase(),
+            message: totalAvailableUnits > 0
+                ? "Blood availability fetched successfully"
+                : "No blood available for this group",
+
+            bloodGroup: searchGroup,
+            isAvailable: totalAvailableUnits > 0,
+            totalAvailableUnits,
             bloodStock
         });
 
     } catch (error) {
         return res.status(500).json({
-            message: "Failed to filter blood stock",
+            message: "Failed to search blood availability",
             error: error.message
         });
     }
 };
-
 
 const updatedBloodStock = async (req, res) => {
     try {
@@ -131,7 +154,7 @@ const deleteBloodStock = async (req, res) => {
 module.exports = {
     addBloodStock,
     getBloodStock,
+    filterBloodStock,
     updatedBloodStock,
-    deleteBloodStock,
-    filterBloodStock
+    deleteBloodStock
 };
